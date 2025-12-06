@@ -1,0 +1,115 @@
+═══════════════════════════════════════════════════════════════════
+  КАК ДОБАВЛЯТЬ НОВЫЕ ФУНКЦИИ БЕЗ ПОЛОМКИ КОНСТРУКТОРА
+═══════════════════════════════════════════════════════════════════
+
+✅ ПРАВИЛА БЕЗОПАСНОГО ДОБАВЛЕНИЯ ФУНКЦИЙ:
+
+1. ВСЕГДА РАЗДЕЛЯЙТЕ ОБЪЯВЛЕНИЕ И РЕАЛИЗАЦИЮ:
+   ✅ Объявление в FoodKgzForm.h (после строки 288)
+   ✅ Реализация в FoodKgzLogic.cpp (в конце файла, перед закрывающей скобкой namespace)
+
+2. НИКОГДА НЕ ДОБАВЛЯЙТЕ:
+   ❌ Inline реализации в .h файле (кроме простых геттеров)
+   ❌ Сложные выражения в объявлениях
+   ❌ Изменения в InitializeComponent (только через конструктор форм)
+   ❌ Использование сложных шаблонов в .h
+
+3. ПРАВИЛЬНЫЙ ПАТТЕРН:
+
+   В FoodKgzForm.h (после строки 288):
+   ────────────────────────────────────────────────────────────────
+   // Объявления новых методов (реализация в FoodKgzLogic.cpp)
+   void SearchMenuItem(String^ searchText);
+   void ExportMenuToFile();
+   void ShowOrderStatistics();
+   System::Void searchButton_Click(System::Object^ sender, System::EventArgs^ e);
+   ────────────────────────────────────────────────────────────────
+
+   В FoodKgzLogic.cpp (в конце файла, перед строкой 298):
+   ────────────────────────────────────────────────────────────────
+   void FoodKgzForm::SearchMenuItem(String^ searchText) {
+       // Реализация здесь
+   }
+   
+   void FoodKgzForm::ExportMenuToFile() {
+       // Реализация здесь
+   }
+   
+   System::Void FoodKgzForm::searchButton_Click(System::Object^ sender, System::EventArgs^ e) {
+       // Реализация здесь
+   }
+   ────────────────────────────────────────────────────────────────
+
+4. ДОБАВЛЕНИЕ НОВЫХ ЭЛЕМЕНТОВ УПРАВЛЕНИЯ:
+
+   Шаг 1: Объявите элемент в FoodKgzForm.h (после строки 56):
+   ────────────────────────────────────────────────────────────────
+   System::Windows::Forms::TextBox^ searchTextBox;
+   System::Windows::Forms::Button^ searchButton;
+   ────────────────────────────────────────────────────────────────
+
+   Шаг 2: Создайте элемент в InitializeComponent (внутри #pragma region):
+   ────────────────────────────────────────────────────────────────
+   this->searchTextBox = (gcnew System::Windows::Forms::TextBox());
+   this->searchButton = (gcnew System::Windows::Forms::Button());
+   // ... настройка свойств ...
+   this->searchButton->Click += gcnew System::EventHandler(this, &FoodKgzForm::searchButton_Click);
+   this->Controls->Add(this->searchTextBox);
+   this->Controls->Add(this->searchButton);
+   ────────────────────────────────────────────────────────────────
+
+   Шаг 3: Добавьте объявление обработчика в FoodKgzForm.h (после строки 288):
+   ────────────────────────────────────────────────────────────────
+   System::Void searchButton_Click(System::Object^ sender, System::EventArgs^ e);
+   ────────────────────────────────────────────────────────────────
+
+   Шаг 4: Реализуйте обработчик в FoodKgzLogic.cpp:
+   ────────────────────────────────────────────────────────────────
+   System::Void FoodKgzForm::searchButton_Click(System::Object^ sender, System::EventArgs^ e) {
+       // Ваш код здесь
+   }
+   ────────────────────────────────────────────────────────────────
+
+5. ПРОВЕРКА ПЕРЕД ДОБАВЛЕНИЕМ:
+   ✅ Убедитесь, что объявление простое (без сложных выражений)
+   ✅ Реализация находится в .cpp файле
+   ✅ Нет inline кода в .h файле (кроме простых геттеров)
+   ✅ InitializeComponent не изменен вручную (только через конструктор)
+
+6. ПРИМЕРЫ БЕЗОПАСНЫХ ФУНКЦИЙ:
+   ✅ Поиск по меню
+   ✅ Экспорт/импорт данных
+   ✅ Статистика заказов
+   ✅ История заказов
+   ✅ Настройки приложения
+   ✅ Валидация данных
+   ✅ Вспомогательные методы форматирования
+
+7. ЧТО НЕ ДЕЛАТЬ:
+   ❌ Не добавляйте сложные inline методы в .h
+   ❌ Не изменяйте InitializeComponent вручную (только через конструктор)
+   ❌ Не используйте сложные шаблоны в объявлениях
+   ❌ Не добавляйте реализацию в .h файле
+
+═══════════════════════════════════════════════════════════════════
+  ПРИМЕР: ДОБАВЛЕНИЕ ФУНКЦИИ ПОИСКА
+═══════════════════════════════════════════════════════════════════
+
+1. В FoodKgzForm.h добавить объявление (после строки 288):
+   void SearchInMenu(String^ searchText);
+
+2. В FoodKgzLogic.cpp добавить реализацию (перед строкой 298):
+   void FoodKgzForm::SearchInMenu(String^ searchText) {
+       menuListBox->Items->Clear();
+       for each (FoodKgzData::MenuItem ^ item in menuItems) {
+           if (item->name->ToLower()->Contains(searchText->ToLower())) {
+               String^ displayText = item->name + L" - " + item->price.ToString() + L" сом";
+               menuListBox->Items->Add(displayText);
+           }
+       }
+   }
+
+3. Готово! Конструктор не сломается.
+
+═══════════════════════════════════════════════════════════════════
+
